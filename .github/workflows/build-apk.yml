@@ -97,7 +97,7 @@ jobs:
         run: rm -f "$RUNNER_TEMP/release.pk8" "$RUNNER_TEMP/release.pem" "$RUNNER_TEMP/app-release-aligned.apk"
 
       - name: Upload Signed APK as Workflow Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: Catatanku-Release-APK
           path: Catatanku-v1.0-release.apk
