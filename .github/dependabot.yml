@@ -1,0 +1,20 @@
+version: 2
+updates:
+  # Memeriksa pembaruan versi GitHub Actions (checkout, setup-java, setup-gradle, dll.) setiap bulan.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(ci)"
+
+  # Opsional: aktifkan bagian di bawah jika ingin Dependabot juga memantau library Gradle.
+  # Catatan: selalu uji hasil build centang hijau sebelum menggabungkan PR pembaruan Gradle/AGP.
+  # - package-ecosystem: "gradle"
+  #   directory: "/"
+  #   schedule:
+  #     interval: "monthly"
+  #   open-pull-requests-limit: 5
+  #   commit-message:
+  #     prefix: "chore(deps)"
