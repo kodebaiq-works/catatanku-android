@@ -17,16 +17,24 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Ekstrak ZIP proyek otomatis
+      - name: Ekstrak ZIP proyek otomatis dan simpan ke repo
         run: |
           if [ ! -f "settings.gradle.kts" ]; then
-            ZIP_FILE=$(ls *.zip 2>/dev/null | head -n 1 || true)
+            ZIP_FILE=$(ls -1 *.zip 2>/dev/null | head -n 1 || true)
             if [ -z "$ZIP_FILE" ]; then
               echo "Tidak ada file ZIP ditemukan!"
               exit 1
             fi
             echo "Mengekstrak $ZIP_FILE..."
-            unzip -o "$ZIP_FILE"
+            unzip -o "$ZIP_FILE" -x ".github/*"
+            rm -f "$ZIP_FILE"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            if ! git diff --cached --quiet; then
+              git commit -m "Ekstrak otomatis isi $ZIP_FILE ke repo"
+              git push
+            fi
           fi
 
       - name: Setup Java 17 (Temurin)
