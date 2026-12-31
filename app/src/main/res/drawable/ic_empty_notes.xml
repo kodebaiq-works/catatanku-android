@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="112dp"
+    android:height="112dp"
+    android:viewportWidth="112"
+    android:viewportHeight="112">
+    <path
+        android:fillColor="@color/brand_primary_container"
+        android:pathData="M56,12C80.3,12 100,31.7 100,56C100,80.3 80.3,100 56,100C31.7,100 12,80.3 12,56C12,31.7 31.7,12 56,12z" />
+    <path
+        android:fillColor="@color/surface_card"
+        android:pathData="M34,26L64,26L78,40L78,80C78,83.3 75.3,86 72,86L40,86C36.7,86 34,83.3 34,80L34,32C34,28.7 36.7,26 40,26z" />
+    <path
+        android:fillColor="@color/brand_accent"
+        android:pathData="M64,26L64,36C64,38.2 65.8,40 68,40L78,40z" />
+    <path
+        android:fillColor="@color/brand_primary"
+        android:pathData="M43,47L61,47C62.1,47 63,47.9 63,49C63,50.1 62.1,51 61,51L43,51C41.9,51 41,50.1 41,49C41,47.9 41.9,47 43,47z" />
+    <path
+        android:fillColor="@color/card_stroke_default"
+        android:pathData="M43,58L69,58C70.1,58 71,58.9 71,60C71,61.1 70.1,62 69,62L43,62C41.9,62 41,61.1 41,60C41,58.9 41.9,58 43,58z" />
+    <path
+        android:fillColor="@color/card_stroke_default"
+        android:pathData="M43,69L60,69C61.1,69 62,69.9 62,71C62,72.1 61.1,73 60,73L43,73C41.9,73 41,72.1 41,71C41,69.9 41.9,69 43,69z" />
+</vector>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Brand -->
+    <color name="brand_primary">#748FFC</color>
+    <color name="brand_primary_dark">#5C7CFA</color>
+    <color name="brand_primary_container">#253263</color>
+    <color name="brand_on_primary_container">#DCE4FF</color>
+    <color name="brand_accent">#FCC419</color>
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+
+    <!-- Surfaces & Neutrals (Dark) -->
+    <color name="bg_canvas">#11141B</color>
+    <color name="surface_card">#1A1F2A</color>
+    <color name="surface_elevated">#222836</color>
+    <color name="surface_search">#1E2432</color>
+    <color name="text_primary">#EEF1F7</color>
+    <color name="text_secondary">#A6B0C3</color>
+    <color name="text_tertiary">#737E94</color>
+    <color name="divider_color">#2A3142</color>
+    <color name="card_stroke_default">#2A3142</color>
+    <color name="pill_bg">#273252</color>
+    <color name="pill_text">#BAC8FF</color>
+    <color name="danger_color">#FF6B6B</color>
+    <color name="banner_bg">#1D2640</color>
+    <color name="banner_text">#BAC8FF</color>
+    <color name="status_bar_bg">#11141B</color>
+
+    <!-- Chip Colors (Dark) -->
+    <color name="chip_bg_unchecked">#1E2432</color>
+    <color name="chip_text_unchecked">#C0C9DA</color>
+
+    <!-- 8 Pastel Note Card Backgrounds (Dark Adapted) -->
+    <color name="note_default">#1A1F2A</color>
+    <color name="note_cream">#36301D</color>
+    <color name="note_mint">#1A332A</color>
+    <color name="note_sky">#1A2C42</color>
+    <color name="note_lavender">#2A223D</color>
+    <color name="note_rose">#3B2029</color>
+    <color name="note_peach">#3B291E</color>
+    <color name="note_slate">#252B36</color>
+
+    <!-- Note Card Strokes (Dark Adapted) -->
+    <color name="note_stroke_default">#2E3647</color>
+    <color name="note_stroke_cream">#5A4F2B</color>
+    <color name="note_stroke_mint">#2C5746</color>
+    <color name="note_stroke_sky">#2C4C70</color>
+    <color name="note_stroke_lavender">#4A3A6B</color>
+    <color name="note_stroke_rose">#633443</color>
+    <color name="note_stroke_peach">#634330</color>
+    <color name="note_stroke_slate">#3F495C</color>
+
+    <!-- Color Picker Swatch Rings -->
+    <color name="swatch_stroke">#6D7890</color>
+    <color name="swatch_check">#FFFFFF</color>
+</resources>
