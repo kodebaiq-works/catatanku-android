@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+# Opsional: aktifkan contact_links di bawah setelah mengganti <username>/<repo>
+# dengan alamat repositori GitHub Anda (URL wajib valid https://...).
+#
+# contact_links:
+#   - name: FAQ & Panduan Pemula
+#     url: https://github.com/<username>/<repo>/blob/main/docs/FAQ.md
+#     about: Cek jawaban cepat sebelum membuka Issue baru.
+#   - name: Kebijakan Keamanan
+#     url: https://github.com/<username>/<repo>/security/policy
+#     about: Laporkan celah keamanan secara privat (bukan lewat Issue publik).
