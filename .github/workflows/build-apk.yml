@@ -10,32 +10,12 @@ permissions:
 
 jobs:
   build:
-    name: Compile Native Android APK
+    name: Build & Sign Native Android APK
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
-      - name: Ekstrak ZIP proyek otomatis dan simpan ke repo
-        run: |
-          if [ ! -f "settings.gradle.kts" ]; then
-            ZIP_FILE=$(ls -1 *.zip 2>/dev/null | head -n 1 || true)
-            if [ -z "$ZIP_FILE" ]; then
-              echo "Tidak ada file ZIP ditemukan!"
-              exit 1
-            fi
-            echo "Mengekstrak $ZIP_FILE..."
-            unzip -o "$ZIP_FILE" -x ".github/*"
-            rm -f "$ZIP_FILE"
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -A
-            if ! git diff --cached --quiet; then
-              git commit -m "Ekstrak otomatis isi $ZIP_FILE ke repo"
-              git push
-            fi
-          fi
 
       - name: Setup Java 17 (Temurin)
         uses: actions/setup-java@v4
@@ -60,25 +40,75 @@ jobs:
         with:
           gradle-version: '8.7'
 
-      - name: Build Debug APK
-        run: gradle assembleDebug --no-daemon --stacktrace
+      - name: Build Release APK (Unsigned)
+        run: gradle assembleRelease --no-daemon --stacktrace
 
-      - name: Rename APK
-        run: cp app/build/outputs/apk/debug/app-debug.apk Catatanku-v1.0.apk
+      - name: Sign & Verify Release APK
+        env:
+          SIGNING_KEY_BASE64: ${{ secrets.SIGNING_KEY_BASE64 }}
+          SIGNING_CERT_PEM: ${{ secrets.SIGNING_CERT_PEM }}
+        run: |
+          if [ -z "$SIGNING_KEY_BASE64" ] || [ -z "$SIGNING_CERT_PEM" ]; then
+            echo "Error: Secret SIGNING_KEY_BASE64 atau SIGNING_CERT_PEM belum diisi!"
+            exit 1
+          fi
 
-      - name: Upload APK as Workflow Artifact
+          KEY_PATH="$RUNNER_TEMP/release.pk8"
+          CERT_PATH="$RUNNER_TEMP/release.pem"
+
+          printf '%s' "$SIGNING_KEY_BASE64" | tr -d '[:space:]' | base64 -d > "$KEY_PATH"
+          printf '%s\n' "$SIGNING_CERT_PEM" | tr -d '\r' > "$CERT_PATH"
+
+          echo "Memeriksa validitas kunci privat & sertifikat..."
+          openssl pkey -in "$KEY_PATH" -inform DER -noout -check
+          openssl x509 -in "$CERT_PATH" -noout -subject -dates
+
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/34.0.0"
+          if [ ! -x "$BUILD_TOOLS/zipalign" ] || [ ! -x "$BUILD_TOOLS/apksigner" ]; then
+            echo "Error: zipalign atau apksigner tidak ditemukan di $BUILD_TOOLS"
+            exit 1
+          fi
+
+          UNSIGNED_APK=$(ls -1 app/build/outputs/apk/release/*unsigned*.apk 2>/dev/null | head -n 1 || true)
+          if [ -z "$UNSIGNED_APK" ]; then
+            UNSIGNED_APK=$(ls -1 app/build/outputs/apk/release/*.apk 2>/dev/null | head -n 1 || true)
+          fi
+          if [ -z "$UNSIGNED_APK" ]; then
+            echo "Error: Output APK release tidak ditemukan di app/build/outputs/apk/release/!"
+            ls -la app/build/outputs/apk/release/ || true
+            exit 1
+          fi
+
+          ALIGNED_APK="$RUNNER_TEMP/app-release-aligned.apk"
+          SIGNED_APK="Catatanku-v1.0-release.apk"
+
+          "$BUILD_TOOLS/zipalign" -p -f 4 "$UNSIGNED_APK" "$ALIGNED_APK"
+          "$BUILD_TOOLS/apksigner" sign \
+            --key "$KEY_PATH" \
+            --cert "$CERT_PATH" \
+            --out "$SIGNED_APK" \
+            "$ALIGNED_APK"
+
+          echo "Memverifikasi tanda tangan APK..."
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$SIGNED_APK"
+
+      - name: Hapus kunci sementara
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.pk8" "$RUNNER_TEMP/release.pem" "$RUNNER_TEMP/app-release-aligned.apk"
+
+      - name: Upload Signed APK as Workflow Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Catatanku-APK
-          path: Catatanku-v1.0.apk
+          name: Catatanku-Release-APK
+          path: Catatanku-v1.0-release.apk
           retention-days: 30
 
-      - name: Publish Direct Download APK to GitHub Releases
+      - name: Publish Signed APK to GitHub Releases
         continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="v1.0.${{ github.run_number }}"
-          gh release create "$TAG" Catatanku-v1.0.apk \
-            --title "Catatanku $TAG" \
-            --notes "File APK native Android siap install! Ketuk Catatanku-v1.0.apk di bawah."
+          gh release create "$TAG" Catatanku-v1.0-release.apk \
+            --title "Catatanku $TAG (Signed Release)" \
+            --notes "APK release native Android yang sudah ditandatangani dengan kunci pribadi."
