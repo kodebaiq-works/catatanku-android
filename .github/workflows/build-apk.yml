@@ -1,0 +1,76 @@
+name: Build Catatanku APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Compile Native Android APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Ekstrak ZIP proyek otomatis
+        run: |
+          if [ ! -f "settings.gradle.kts" ]; then
+            ZIP_FILE=$(ls *.zip 2>/dev/null | head -n 1 || true)
+            if [ -z "$ZIP_FILE" ]; then
+              echo "Tidak ada file ZIP ditemukan!"
+              exit 1
+            fi
+            echo "Mengekstrak $ZIP_FILE..."
+            unzip -o "$ZIP_FILE"
+          fi
+
+      - name: Setup Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Ensure Android SDK Platform 34 & Build-Tools
+        run: |
+          if [ -z "$ANDROID_HOME" ]; then
+            ANDROID_HOME=/usr/local/lib/android/sdk
+            echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          fi
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ -x "$SDKM" ]; then
+            yes | "$SDKM" --licenses >/dev/null 2>&1 || true
+            "$SDKM" "platforms;android-34" "build-tools;34.0.0"
+          fi
+
+      - name: Setup Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Debug APK
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Rename APK
+        run: cp app/build/outputs/apk/debug/app-debug.apk Catatanku-v1.0.apk
+
+      - name: Upload APK as Workflow Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Catatanku-APK
+          path: Catatanku-v1.0.apk
+          retention-days: 30
+
+      - name: Publish Direct Download APK to GitHub Releases
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="v1.0.${{ github.run_number }}"
+          gh release create "$TAG" Catatanku-v1.0.apk \
+            --title "Catatanku $TAG" \
+            --notes "File APK native Android siap install! Ketuk Catatanku-v1.0.apk di bawah."
