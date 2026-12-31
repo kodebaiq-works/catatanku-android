@@ -1,14 +1,55 @@
+# =========================
+# Android & Gradle Build
+# =========================
 *.iml
 .gradle/
 /local.properties
 /.idea/
 .DS_Store
 /build/
-/app/build/
+app/build/
 /captures/
 .externalNativeBuild/
 .cxx/
+*.log
+*.hprof
+output-metadata.json
+
+# Generated APK & App Bundles (jangan disimpan di source control; gunakan Releases/Artifacts)
 *.apk
+*.ap_
 *.aab
-*.keystore
+*.dex
+*.class
+
+# =========================
+# Signing Keys & Secrets (WAJIB DIABAIKAN!)
+# =========================
 *.jks
+*.keystore
+keystore.properties
+google-services.json
+.env
+.env.*
+
+# =========================
+# Kotlin & Editor Temp Files
+# =========================
+*.swp
+*.swo
+*~
+.kotlin/
+
+# =========================
+# OS Files
+# =========================
+Thumbs.db
+Desktop.ini
+ehthumbs.db
+
+# =========================
+# Opsional: Arsip ZIP
+# =========================
+# Biarkan dikomentari jika suatu saat masih perlu meng-upload file ZIP ke repo.
+# Aktifkan (hapus tanda #) setelah seluruh proyek sudah terekstrak permanen.
+# *.zip
